@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
@@ -16,19 +17,14 @@ import {
 } from "lucide-react";
 import { SUPPORTED_LANGUAGES, type LanguageOption } from "@/lib/languages";
 
-interface IngestedPreview {
-  ok: boolean;
-  combinedCharCount: number;
-  sources: Array<{
-    id: string;
-    type: string;
-    label: string;
-    charCount: number;
-    preview: string;
-  }>;
-}
+const GENERATION_STEPS = [
+  "Extracting content from PDFs & YouTube transcript...",
+  "Structuring chapters, mother-tongue visuals & video scripts (Sarvam 105B)...",
+  "Building English chapter gate quizzes...",
+];
 
 export function HomeComposer() {
+  const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const langDropdownRef = useRef<HTMLDivElement>(null);
@@ -36,6 +32,7 @@ export function HomeComposer() {
   const [files, setFiles] = useState<File[]>([]);
   const [youtubeUrls, setYoutubeUrls] = useState<string[]>([]);
   const [pastedText, setPastedText] = useState("");
+  const [focusTopic, setFocusTopic] = useState("");
   const [showPasteFallback, setShowPasteFallback] = useState(false);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -48,8 +45,8 @@ export function HomeComposer() {
   const [selectedLang, setSelectedLang] = useState<LanguageOption>(SUPPORTED_LANGUAGES[0]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [stepIdx, setStepIdx] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [ingestResult, setIngestResult] = useState<IngestedPreview | null>(null);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -75,6 +72,17 @@ export function HomeComposer() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isSubmitting) {
+      setStepIdx(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setStepIdx((prev) => (prev < GENERATION_STEPS.length - 1 ? prev + 1 : prev));
+    }, 6500);
+    return () => clearInterval(timer);
+  }, [isSubmitting]);
 
   const filteredLanguages = useMemo(() => {
     const q = langQuery.trim().toLowerCase();
@@ -118,24 +126,25 @@ export function HomeComposer() {
 
     setIsSubmitting(true);
     setErrorMsg(null);
-    setIngestResult(null);
 
     try {
       const fd = new FormData();
+      fd.set("languageId", selectedLang.id);
       fd.set("sourceLanguage", "en-IN");
+      if (focusTopic.trim()) fd.set("focusTopic", focusTopic.trim());
       for (const f of files) fd.append("files", f);
       for (const u of youtubeUrls) fd.append("youtubeUrls", u);
       if (pastedText.trim()) fd.set("pastedText", pastedText.trim());
 
-      const res = await fetch("/api/ingest", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to ingest sources.");
+      const res = await fetch("/api/courses", { method: "POST", body: fd });
+      const data = (await res.json()) as { ok?: boolean; courseId?: string; error?: string };
+      if (!res.ok || !data.courseId) {
+        throw new Error(data.error || "Failed to generate course.");
       }
-      setIngestResult(data as IngestedPreview);
+
+      router.push(`/courses/${data.courseId}`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
       setIsSubmitting(false);
     }
   }
@@ -154,7 +163,6 @@ export function HomeComposer() {
 
       {/* Single Composer Card */}
       <div className="mt-10 w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[0_4px_20px_-4px_rgba(20,30,27,0.06)]">
-        {/* Hidden file input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -195,12 +203,13 @@ export function HomeComposer() {
             <div ref={popoverRef} className="relative">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => {
                   setPlusOpen((prev) => !prev);
                   setShowYtInput(false);
                 }}
                 aria-label="Add files or YouTube link"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] transition-transform hover:scale-105 hover:bg-[var(--accent-primary)] hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)] transition-transform hover:scale-105 hover:bg-[var(--accent-primary)] hover:text-white disabled:opacity-50"
               >
                 <Plus className={`h-4 w-4 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
               </button>
@@ -282,6 +291,7 @@ export function HomeComposer() {
                   <span className="max-w-[180px] truncate">{file.name}</span>
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     aria-label={`Remove ${file.name}`}
                     onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
                     className="ml-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -300,6 +310,7 @@ export function HomeComposer() {
                   <span className="max-w-[210px] truncate">{url}</span>
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     aria-label={`Remove ${url}`}
                     onClick={() => setYoutubeUrls((prev) => prev.filter((u) => u !== url))}
                     className="ml-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -311,35 +322,47 @@ export function HomeComposer() {
             </div>
           )}
 
-          {/* Optional Paste Transcript Fallback */}
+          {/* Optional Paste Transcript / Focus Toggle */}
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={() => setShowPasteFallback((prev) => !prev)}
             className="mt-3 text-xs text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
           >
-            {showPasteFallback ? "Hide transcript notes" : "Or paste transcript / notes manually"}
+            {showPasteFallback
+              ? "Hide transcript & focus options"
+              : "Or paste transcript / focus topic"}
           </button>
 
           {showPasteFallback && (
-            <textarea
-              value={pastedText}
-              onChange={(e) => setPastedText(e.target.value)}
-              rows={3}
-              placeholder="Paste lecture transcript or study notes here..."
-              className="mt-2.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
-            />
+            <div className="mt-2.5 w-full space-y-2">
+              <input
+                type="text"
+                value={focusTopic}
+                onChange={(e) => setFocusTopic(e.target.value)}
+                placeholder="Optional focus topic (e.g., Chapter 3 Replication & Consensus)"
+                className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              />
+              <textarea
+                value={pastedText}
+                onChange={(e) => setPastedText(e.target.value)}
+                rows={3}
+                placeholder="Paste lecture transcript or study notes here..."
+                className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              />
+            </div>
           )}
         </div>
 
         {/* Bottom Control Bar: Searchable Language Dropdown + Create Course */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
-          {/* Searchable Language Dropdown */}
           <div ref={langDropdownRef} className="relative">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => setLangOpen((prev) => !prev)}
               aria-expanded={langOpen}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-60"
             >
               <Globe className="h-4 w-4 text-[var(--accent-primary)]" />
               <span className="indic-text">
@@ -385,7 +408,8 @@ export function HomeComposer() {
                           }`}
                         >
                           <span className="indic-text">
-                            {lang.nativeLabel} <span className="text-[var(--text-secondary)]">· {lang.label}</span>
+                            {lang.nativeLabel}{" "}
+                            <span className="text-[var(--text-secondary)]">· {lang.label}</span>
                           </span>
                           {active && <Check className="h-3.5 w-3.5 shrink-0" />}
                         </button>
@@ -401,12 +425,12 @@ export function HomeComposer() {
             type="button"
             onClick={handleCreateCourse}
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Ingesting sources...
+                Building Course...
               </>
             ) : (
               <>
@@ -418,37 +442,47 @@ export function HomeComposer() {
         </div>
       </div>
 
-      {errorMsg && (
-        <div className="mt-4 w-full rounded-xl border border-[var(--status-error)]/25 bg-[var(--status-error-soft)] px-4 py-3 text-sm text-[var(--status-error)]">
-          {errorMsg}
+      {isSubmitting && (
+        <div className="mt-5 w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+          <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--text-primary)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-primary)]" />
+            <span>Creating your {selectedLang.label} video course...</span>
+          </div>
+          <div className="mt-3 space-y-2">
+            {GENERATION_STEPS.map((label, idx) => {
+              const done = idx < stepIdx;
+              const active = idx === stepIdx;
+              return (
+                <div
+                  key={label}
+                  className={`flex items-center gap-2.5 text-xs ${
+                    active
+                      ? "font-medium text-[var(--accent-primary)]"
+                      : done
+                        ? "text-[var(--status-pass)]"
+                        : "text-[var(--text-secondary)]"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      active
+                        ? "bg-[var(--accent-primary)]"
+                        : done
+                          ? "bg-[var(--status-pass)]"
+                          : "bg-[var(--border-strong)]"
+                    }`}
+                  />
+                  <span>{label}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {ingestResult && (
-        <div className="mt-4 w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 text-sm font-medium text-[var(--status-pass)]">
-              <Check className="h-4 w-4" />
-              Sources ingested ({ingestResult.combinedCharCount.toLocaleString()} chars ready for{" "}
-              {selectedLang.label})
-            </span>
-            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-primary)]">
-              Day 2 Ingestion Ready
-            </span>
-          </div>
-          <div className="mt-3 space-y-2">
-            {ingestResult.sources.map((src) => (
-              <div
-                key={src.id}
-                className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/50 p-3 text-xs"
-              >
-                <div className="font-medium text-[var(--text-primary)]">
-                  [{src.type.toUpperCase()}] {src.label} ({src.charCount.toLocaleString()} chars)
-                </div>
-                <p className="mt-1 line-clamp-2 text-[var(--text-secondary)]">{src.preview}</p>
-              </div>
-            ))}
-          </div>
+      {errorMsg && (
+        <div className="mt-4 w-full rounded-xl border border-[var(--status-error)]/25 bg-[var(--status-error-soft)] px-4 py-3 text-sm text-[var(--status-error)]">
+          {errorMsg}
         </div>
       )}
     </div>
