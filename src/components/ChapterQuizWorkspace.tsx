@@ -123,7 +123,7 @@ export function ChapterQuizWorkspace({ initial }: ChapterQuizWorkspaceProps) {
           </Link>
           <span>|</span>
           <span className="font-medium text-[var(--text-primary)]">
-            Chapter {initial.chapter.order_index} Quiz (English Only)
+            Chapter {initial.chapter.order_index} Quiz
           </span>
           <span>•</span>
           <span>
@@ -180,9 +180,7 @@ export function ChapterQuizWorkspace({ initial }: ChapterQuizWorkspaceProps) {
             {/* Question Type Badge */}
             <div className="mt-5">
               <span className="inline-flex rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                {isMcq
-                  ? "Multiple Choice • English"
-                  : "Open-Ended Concept Check • English"}
+                {isMcq ? "Multiple Choice" : "Open-Ended Concept Check"}
               </span>
             </div>
 
@@ -291,7 +289,7 @@ export function ChapterQuizWorkspace({ initial }: ChapterQuizWorkspaceProps) {
                         )
                       }
                       rows={5}
-                      placeholder="Write your explanation in English..."
+                      placeholder="Write your explanation..."
                       className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:outline-none"
                     />
                   )}
@@ -364,7 +362,7 @@ export function ChapterQuizWorkspace({ initial }: ChapterQuizWorkspaceProps) {
             {!evaluation ? (
               <div className="mt-4 space-y-4 text-sm text-[var(--text-secondary)]">
                 <p>
-                  Answer all {totalQuestions} English questions ({mcqs.length} MCQs +{" "}
+                  Answer all {totalQuestions} questions ({mcqs.length} MCQs +{" "}
                   {openEnded.length} Concept Check{openEnded.length > 1 ? "s" : ""}) and
                   submit for instant evaluation.
                 </p>

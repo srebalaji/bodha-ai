@@ -238,7 +238,7 @@ export function LessonStudio({ initial }: { initial: LessonStudioPayload }) {
             href={`/courses/${initial.course.id}/chapters/${initial.chapter.id}/quiz`}
             className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
-            Take English Quiz →
+            Take Quiz →
           </Link>
         </div>
       </div>
@@ -320,7 +320,7 @@ export function LessonStudio({ initial }: { initial: LessonStudioPayload }) {
                         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--accent-amber)] hover:bg-[var(--accent-amber-soft)]/50"
                       >
                         <Diamond className="h-3 w-3 fill-current" />
-                        <span>English Quiz Checkpoint</span>
+                        <span>Quiz Checkpoint</span>
                       </Link>
                     </div>
                   )}

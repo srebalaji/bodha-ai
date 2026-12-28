@@ -201,10 +201,10 @@ export function AudioAnswerRecorder({
 
       <div className="text-xs text-[var(--text-secondary)]">
         {isTranscribing
-          ? "Transcribing your English response via Saaras v4..."
+          ? "Transcribing your response via Saaras v4..."
           : isRecording
-            ? "Speak clearly in English (up to 30s). Click Stop when done."
-            : "Click the microphone to record your answer in English."}
+            ? "Speak clearly (up to 30s). Click Stop when done."
+            : "Click the microphone to record your answer."}
       </div>
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3">

@@ -69,25 +69,27 @@ Rules:
             {
               role: "system",
               content:
-                "You are an encouraging, accurate English tutor judge. Output ONLY a single valid JSON object.",
+                "You are an encouraging, accurate tutor judge. Keep internal reasoning brief and output ONLY a single valid JSON object.",
             },
             { role: "user", content: prompt },
           ],
           reasoning_effort: "low",
-          max_tokens: 3000,
+          max_tokens: 10000,
           temperature: 0.2,
         },
-        { timeoutInSeconds: 90 },
+        { timeoutInSeconds: 120 },
       );
 
       const raw = response.choices?.[0]?.message?.content;
       if (!raw) {
-        throw new Error("Sarvam 105B returned empty judgement.");
+        const reason = response.choices?.[0]?.finish_reason ?? "unknown";
+        throw new Error(`Sarvam 105B returned empty judgement (finish_reason=${reason}).`);
       }
 
       const parsed = parseLlmJson(raw);
       return LlmJudgementBatchSchema.parse(parsed);
     } catch (err) {
+      console.warn(`[105B:judge_quiz] attempt ${attempt + 1} failed:`, err);
       lastError = err;
     }
   }

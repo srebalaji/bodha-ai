@@ -20,7 +20,7 @@ import { SUPPORTED_LANGUAGES, type LanguageOption } from "@/lib/languages";
 const GENERATION_STEPS = [
   "Extracting content from PDFs & YouTube transcript...",
   "Structuring chapters, mother-tongue visuals & video scripts (Sarvam 105B)...",
-  "Building English chapter gate quizzes...",
+  "Building chapter gate quizzes...",
 ];
 
 export function HomeComposer() {

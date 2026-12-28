@@ -203,13 +203,13 @@ export default async function CourseRoadmapPage({
                         href={`/courses/${course.id}/chapters/${chapter.id}/quiz`}
                         className="inline-flex items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
                       >
-                        Take English Quiz
+                        Take Quiz
                       </Link>
                     </div>
                   </div>
                 ) : (
                   <p className="mt-3 text-xs text-[var(--text-secondary)]">
-                    Pass Chapter {chapter.order_index - 1} English Quiz (≥ 70%) to unlock{" "}
+                    Pass Chapter {chapter.order_index - 1} Quiz (≥ 70%) to unlock{" "}
                     {chapter.lessons.length} video lessons.
                   </p>
                 )}
