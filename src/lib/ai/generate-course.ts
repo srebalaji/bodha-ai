@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { parseLlmJson } from "@/lib/ai/json-utils";
 import type { LanguageOption } from "@/lib/languages";
 import { getSarvamClient, SARVAM_MODELS } from "@/lib/sarvam";
 import {
@@ -8,20 +9,6 @@ import {
   type GeneratedCourse,
 } from "@/lib/schemas/course";
 
-function extractJsonString(raw: string): string {
-  const trimmed = raw.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenced?.[1]) {
-    return fenced[1].trim();
-  }
-  const firstBrace = trimmed.indexOf("{");
-  const lastBrace = trimmed.lastIndexOf("}");
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return trimmed.slice(firstBrace, lastBrace + 1);
-  }
-  return trimmed;
-}
-
 function getLanguageStyleInstruction(language: LanguageOption): string {
   if (language.isHinglish) {
     return `Write all titles, descriptions, summaries, narration_text, and visual labels/details in natural conversational Hinglish (Devanagari Hindi with natural English technical terms like 'Load Balancer (लोड बैलेंसर)' so TTS pronounces them clearly).`;
@@ -30,17 +17,6 @@ function getLanguageStyleInstruction(language: LanguageOption): string {
     return `Write all course content in crisp, engaging Indian English.`;
   }
   return `Write all titles, descriptions, summaries, narration_text, and visual labels/details in natural, everyday ${language.label} (${language.nativeLabel}) using its native script. Avoid stiff/archaic translations: keep common technical or finance terms recognizable alongside the ${language.label} explanation.`;
-}
-
-function parseJsonSafe(raw: string): unknown {
-  const extracted = extractJsonString(raw);
-  try {
-    return JSON.parse(extracted);
-  } catch {
-    // Strip accidental trailing commas before ] or }
-    const cleaned = extracted.replace(/,\s*([}\]])/g, "$1");
-    return JSON.parse(cleaned);
-  }
 }
 
 async function call105BJson<T>(params: {
@@ -85,9 +61,10 @@ async function call105BJson<T>(params: {
         throw new Error(`Model returned placeholder text for ${params.label}.`);
       }
 
-      const parsed = parseJsonSafe(rawContent);
+      const parsed = parseLlmJson(rawContent);
       return params.schema.parse(parsed);
     } catch (err) {
+      console.warn(`[105B:${params.label}] attempt ${attempt + 1} failed:`, err);
       lastError = err;
     }
   }

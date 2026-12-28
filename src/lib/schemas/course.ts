@@ -13,10 +13,10 @@ export type VisualTemplate = z.infer<typeof VisualTemplateEnum>;
 export const VisualItemSchema = z.object({
   step_or_date: z.string().min(1),
   label: z.string().min(1),
-  sublabel: z.string(),
+  sublabel: z.string().optional().default(""),
   detail: z.string().min(1),
-  comparison_left: z.string(),
-  comparison_right: z.string(),
+  comparison_left: z.string().optional().default(""),
+  comparison_right: z.string().optional().default(""),
 });
 
 export type VisualItem = z.infer<typeof VisualItemSchema>;
@@ -24,8 +24,8 @@ export type VisualItem = z.infer<typeof VisualItemSchema>;
 export const VisualSpecSchema = z.object({
   template: VisualTemplateEnum,
   title: z.string().min(1),
-  left_title: z.string(),
-  right_title: z.string(),
+  left_title: z.string().optional().default(""),
+  right_title: z.string().optional().default(""),
   items: z.array(VisualItemSchema).min(2).max(6),
 });
 
