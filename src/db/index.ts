@@ -91,6 +91,11 @@ export function getDb(): Database.Database {
       judgements_json TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   ensureDemoCoursesSeeded(db);

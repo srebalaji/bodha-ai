@@ -626,12 +626,14 @@ const DEMO_COURSES: SeedCourse[] = [
 ];
 
 /**
- * Seeds 3 showcase courses across Hindi, Tamil, and Telugu when the database is empty
+ * Seeds 3 showcase courses across Hindi, Tamil, and Telugu once per database
  * so judges and first-time visitors can immediately explore BodhaAI.
  */
 export function ensureDemoCoursesSeeded(db: Database.Database): void {
-  const row = db.prepare(`SELECT COUNT(*) AS count FROM courses`).get() as { count: number };
-  if (row.count > 0) {
+  const seededFlag = db
+    .prepare(`SELECT value FROM app_meta WHERE key = 'demo_seeded_v1'`)
+    .get() as { value: string } | undefined;
+  if (seededFlag?.value === "1") {
     return;
   }
 
@@ -706,6 +708,8 @@ export function ensureDemoCoursesSeeded(db: Database.Database): void {
         insertQuiz.run(`${ch.id}-quiz`, ch.id, JSON.stringify(ch.quiz));
       });
     }
+
+    db.prepare(`INSERT OR REPLACE INTO app_meta (key, value) VALUES ('demo_seeded_v1', '1')`).run();
   });
 
   insertAll();
