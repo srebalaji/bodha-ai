@@ -6,6 +6,12 @@ Built for the **Sarvam Year-End Hackathon** (Dec 25–30, 2026) — **Resolution
 
 ---
 
+## Demo Video
+
+Watch the 1-minute walkthrough in [demo/bodha-ai-demo.mp4](./demo/bodha-ai-demo.mp4) (voiceover powered by **Sarvam Bulbul v4 Flash**).
+
+---
+
 ## Overview
 
 Learning complex topics like software engineering, finance, or school history from dense English PDFs and long YouTube lectures is often passive and overwhelming. **BodhaAI** ingests your study materials and generates structured, chapter-gated video courses in your chosen **Indian mother tongue**, complete with:
