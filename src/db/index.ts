@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
+import { ensureDemoCoursesSeeded } from "@/db/seed";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = process.env.BODHA_DATA_DIR
+  ? path.resolve(process.env.BODHA_DATA_DIR)
+  : path.join(process.cwd(), ".data");
 const DB_PATH = path.join(DATA_DIR, "bodha.db");
 
 let dbInstance: Database.Database | null = null;
@@ -90,6 +93,7 @@ export function getDb(): Database.Database {
     );
   `);
 
+  ensureDemoCoursesSeeded(db);
   dbInstance = db;
   return db;
 }

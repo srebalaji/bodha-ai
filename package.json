@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "verify:day2": "node scripts/verify-day2.mjs"
+    "verify:day2": "node scripts/verify-day2.mjs",
+    "verify:languages": "node scripts/verify-all-languages.mjs"
   },
   "dependencies": {
     "adm-zip": "^0.5.16",
