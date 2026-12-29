@@ -1,3 +1,7 @@
+
+
+
+
 # BodhaAI
 
 > Turn any PDF or YouTube video into bite-sized, chapter-gated video courses with interactive mother-tongue visuals, synced native transcripts, and voice-graded quizzes.
@@ -8,7 +12,7 @@ Built for the **Sarvam Year-End Hackathon** (Dec 25–30, 2026) — **Resolution
 
 ## Demo Video
 
-[![BodhaAI Demo Preview](./demo/demo-preview.gif)](./demo/bodha-ai-demo.mp4)
+https://github.com/user-attachments/assets/ca986c19-2b53-4e88-9aba-188c2ce12f1e
 
 > Click the preview above or open **[demo/bodha-ai-demo.mp4](./demo/bodha-ai-demo.mp4)** for the full narrated walkthrough (voiceover powered by **Sarvam Bulbul v4 Flash**).
 
