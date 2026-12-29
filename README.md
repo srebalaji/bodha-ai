@@ -8,7 +8,9 @@ Built for the **Sarvam Year-End Hackathon** (Dec 25–30, 2026) — **Resolution
 
 ## Demo Video
 
-Watch the 1-minute walkthrough in [demo/bodha-ai-demo.mp4](./demo/bodha-ai-demo.mp4) (voiceover powered by **Sarvam Bulbul v4 Flash**).
+[![BodhaAI Demo Preview](./demo/demo-preview.gif)](./demo/bodha-ai-demo.mp4)
+
+> Click the preview above or open **[demo/bodha-ai-demo.mp4](./demo/bodha-ai-demo.mp4)** for the full narrated walkthrough (voiceover powered by **Sarvam Bulbul v4 Flash**).
 
 ---
 
